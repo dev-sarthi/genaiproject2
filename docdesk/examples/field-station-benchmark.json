@@ -1,0 +1,22 @@
+[
+  {
+    "question": "When are the quiet hours?",
+    "reference_answer": "Quiet hours are 21:00 to 06:00 in all cabins.",
+    "evidence": "Quiet hours are 21:00 to 06:00 in all cabins."
+  },
+  {
+    "question": "When does the trailhead gate open?",
+    "reference_answer": "The trailhead gate opens at 07:00 for registered visitors.",
+    "evidence": "The trailhead gate opens at 07:00 for registered visitors."
+  },
+  {
+    "question": "When is cabin checkout?",
+    "reference_answer": "Cabin checkout is at 10:00.",
+    "evidence": "Cabin checkout is at 10:00."
+  },
+  {
+    "question": "Where is the emergency meeting point?",
+    "reference_answer": "The emergency meeting point is the gravel yard beside Cabin A.",
+    "evidence": "The emergency meeting point is the gravel yard beside Cabin A."
+  }
+]

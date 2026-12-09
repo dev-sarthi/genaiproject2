@@ -9,6 +9,7 @@ DocDesk is a local document workspace for PDF search, source-grounded questions,
 - Reopen your PDF library and its cached indexes after a restart. Identical PDFs share a single library entry.
 - Open an XLSX workbook, switch worksheets, and preview up to 50 rows and 40 columns with cell coordinates.
 - Index PDFs, retrieve passages, ask questions interactively, and inspect workbooks from the command line.
+- Benchmark PDF retrieval and answer quality with a bundled or custom set of questions. Export per-question results as JSON.
 
 ## Quick start
 
@@ -45,6 +46,33 @@ python -m docdesk workbook "docdesk/examples/Field Station Inventory.xlsx" --she
 
 Replace `DOCUMENT_ID` with the ID printed by `index` or `list`. Use `--engine gemini` with `index`, `search`, or `ask` after configuring a key. Type `exit` to end an interactive session.
 
+### Evaluate PDF retrieval and answers
+
+```sh
+python -m docdesk evaluate
+python -m docdesk evaluate handbook.pdf --cases benchmark.json --limit 5 --format json
+python -m docdesk evaluate --engine gemini
+```
+
+The default run uses the included PDF and four benchmark questions. For your own PDF, provide a UTF-8 JSON array with a `question`, `reference_answer`, and `evidence` string for each case. Copy a short passage from your PDF into `evidence`.
+
+```json
+[
+  {
+    "question": "When are the quiet hours?",
+    "reference_answer": "Quiet hours are 21:00 to 06:00 in all cabins.",
+    "evidence": "Quiet hours are 21:00 to 06:00 in all cabins."
+  }
+]
+```
+
+- **Hit rate** is the fraction of questions with the expected evidence in the top results. Evidence matching ignores case and whitespace differences.
+- **Mean reciprocal rank** averages the inverse rank of the first evidence match. A miss contributes zero.
+- **Groundedness and correctness** use deterministic excerpt and reference comparisons in local mode. Gemini mode uses a model to judge source support and factual agreement, including paraphrases. Results from these scoring methods can differ.
+- **Mean latency** covers retrieval and answer generation after indexing. It excludes grading calls.
+
+Gemini evaluation also sends the reference answer and retrieved excerpts to the configured model for grading. JSON reports include the submitted questions, reference answers, and retrieved text.
+
 ## Architecture
 
 | Component | Technology and role |
@@ -64,8 +92,8 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-The suite uses temporary databases and the bundled examples. It exercises local workflows and the Gemini request and response contract using a fake provider. A live Gemini check requires an API key.
+The suite uses temporary databases and the bundled examples. It exercises local workflows, benchmark calculations, and Gemini requests and grading with a fake provider. A live Gemini check requires an API key.
 
 ## Attribution
 
-DocDesk independently implements the PDF and workbook workflows demonstrated in [kjaid0341-creator/project-6](https://github.com/kjaid0341-creator/project-6). The reference has no published license. This repository contains original code and original sample documents.
+DocDesk independently implements the PDF and workbook workflows demonstrated in [kjaid0341-creator/project-6](https://github.com/kjaid0341-creator/project-6) and the evaluation workflow demonstrated in [kjaid0341-creator/PROJECT-7](https://github.com/kjaid0341-creator/PROJECT-7). The references have no published license. This repository contains original code, sample documents, and benchmark cases.

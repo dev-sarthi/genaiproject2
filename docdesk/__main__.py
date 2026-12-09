@@ -3,9 +3,10 @@ import json
 import os
 from pathlib import Path
 
-from . import create_app
+from . import EXAMPLES, create_app
 from .documents import DocumentError, MAX_FILE_BYTES, preview_workbook
 from .engines import ProviderError, configured_engines
+from .evaluation import evaluate, format_report, load_cases
 from .library import Library
 
 
@@ -30,7 +31,12 @@ def main():
     search.add_argument("--limit", type=int, default=3)
     ask = commands.add_parser("ask", help="start an interactive PDF question session")
     ask.add_argument("document", help="document ID from index or list")
-    for command in (index, search, ask):
+    benchmark = commands.add_parser("evaluate", help="benchmark PDF retrieval and answer quality")
+    benchmark.add_argument("pdf", type=Path, nargs="?", help="custom PDF (requires --cases)")
+    benchmark.add_argument("--cases", type=Path, help="JSON benchmark cases")
+    benchmark.add_argument("--limit", type=int, choices=range(1, 11), metavar="1-10", default=3)
+    benchmark.add_argument("--format", choices=["text", "json"], default="text")
+    for command in (index, search, ask, benchmark):
         command.add_argument("--engine", choices=["local", "gemini"], default="local")
     commands.add_parser("list", help="list the documents in the library")
     workbook = commands.add_parser("workbook", help="list sheets and preview worksheet rows")
@@ -60,6 +66,14 @@ def main():
             print(f'{document["id"]}  {document["name"]}  ({len(passages)} passages)')
         elif args.command == "search":
             print_sources(library.search(args.document, args.question, engine, args.limit))
+        elif args.command == "evaluate":
+            if args.pdf and not args.cases:
+                raise DocumentError("A custom PDF requires a benchmark file passed with --cases.")
+            pdf = args.pdf or EXAMPLES / "Field Station Guide.pdf"
+            cases = load_cases(args.cases or EXAMPLES / "field-station-benchmark.json")
+            document = library.add(pdf.name, read_file(pdf))
+            report = evaluate(library, document["id"], engine, cases, args.limit)
+            print(json.dumps(report, indent=2) if args.format == "json" else format_report(report))
         else:
             print("Ask a question about your PDF. Type exit to finish.")
             while True:
