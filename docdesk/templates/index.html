@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DocDesk · Document workspace</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='workspace.css') }}">
+  <script src="{{ url_for('static', filename='workspace.js') }}" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell masthead">
+      <a class="brand" href="/"><span class="mark" aria-hidden="true">▤</span> DocDesk</a>
+      <nav aria-label="Workspace">
+        <a href="#pdf" aria-current="page">PDF workspace</a>
+        <a href="#excel">Excel preview</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    <section id="pdf">
+      <div class="intro">
+        <h1>Ask your documents.</h1>
+        <p>Search a PDF, ask a question, and trace the answer back to the page.</p>
+      </div>
+      <div class="workspace">
+        <aside class="panel library">
+          <h2>PDF library</h2>
+          <form id="pdf-upload">
+            <label for="pdf-file">Add a PDF</label>
+            <input type="file" id="pdf-file" accept=".pdf,application/pdf" required>
+            <button class="primary">Add to library</button>
+          </form>
+          <button class="quiet" id="demo-pdf" type="button">Load example PDF</button>
+          <div class="select-area">
+            <label for="document">Active document</label>
+            <select id="document"><option value="">No PDFs yet</option></select>
+            <button class="quiet remove" id="remove-pdf" type="button" disabled>Remove selected PDF</button>
+          </div>
+          <p id="library-status" class="status" role="status"></p>
+        </aside>
+        <div class="panel conversation">
+          <div class="conversation-heading">
+            <h2>Document questions</h2>
+            <div>
+              <label for="engine">Answer engine</label>
+              <select id="engine" aria-describedby="engine-note">
+                <option value="local">Local search</option>
+                {% if gemini %}<option value="gemini">Gemini</option>{% endif %}
+              </select>
+            </div>
+          </div>
+          <p id="engine-note" class="muted">Local search returns excerpts directly from the PDF.</p>
+          <div id="conversation" class="history" aria-live="polite">
+            <div id="empty" class="empty">
+              <span class="mark" aria-hidden="true">▤</span>
+              <h3>Start with a PDF</h3>
+              <p>Upload a document or load the example from the library.</p>
+            </div>
+          </div>
+          <form id="question-form">
+            <label for="question">Your question</label>
+            <textarea id="question" rows="2" maxlength="1000" placeholder="What are the station’s quiet hours?" required></textarea>
+            <div class="actions">
+              <button class="secondary" type="submit" value="search" disabled>Find passages</button>
+              <button class="primary" type="submit" value="answer" disabled>Ask document</button>
+            </div>
+          </form>
+          <p class="status" id="question-status" role="status"></p>
+        </div>
+      </div>
+    </section>
+    <section id="excel" hidden>
+      <div class="intro">
+        <h1>Explore a workbook.</h1>
+        <p>Open an XLSX file and browse a preview of any worksheet.</p>
+      </div>
+      <div class="workspace">
+        <aside class="panel library">
+          <h2>Workbook</h2>
+          <form id="workbook-upload">
+            <label for="workbook-file">Choose an XLSX file</label>
+            <input type="file" id="workbook-file" accept=".xlsx" required>
+            <button class="primary">Open workbook</button>
+          </form>
+          <button class="quiet" id="demo-workbook" type="button">Load example workbook</button>
+          <div class="select-area">
+            <label for="sheet">Worksheet</label>
+            <select id="sheet" disabled></select>
+          </div>
+          <p id="workbook-status" class="status" role="status"></p>
+        </aside>
+        <div class="panel worksheet">
+          <h2 id="sheet-title">Worksheet preview</h2>
+          <div id="sheet-preview" class="table-wrap" tabindex="0">
+            <p class="muted">Open a workbook to see its sheets and rows.</p>
+          </div>
+          <p id="row-limit" class="muted"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
